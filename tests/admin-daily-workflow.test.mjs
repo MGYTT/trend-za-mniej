@@ -36,7 +36,7 @@ test("recent products have clear thumb-sized edit and social actions", () => {
 });
 
 test("filtered catalogue links sanitize views before passing them to the client", () => {
-  assert.ok(adminPage.includes('view?: string;'));
+  assert.match(adminPage, /view\?\s*:\s*string/);
   for (const name of ['"hidden"', '"featured"', '"active"']) {
     assert.ok(adminPage.includes("params.view === " + name));
   }
