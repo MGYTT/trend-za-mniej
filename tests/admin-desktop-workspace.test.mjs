@@ -45,24 +45,26 @@ test("header switches to contextual desktop title without modifying mobile bar",
   assert.match(header, /aria-label="Konto administratora"/);
 });
 
-test("desktop dashboard prioritizes metrics, tasks and shortcuts over diagnostics", () => {
-  const stats = page.indexOf('id="desktop-kpis"');
+test("desktop dashboard prioritizes decisions before operational metrics and diagnostics", () => {
   const tasks = page.indexOf('id="desktop-tasks"');
+  const stats = page.indexOf('id="desktop-kpis"');
   const quality = page.indexOf('id="admin-duplicate-review"');
-  assert.ok(stats > 0 && tasks > stats && quality > tasks);
+  assert.ok(tasks > 0 && stats > tasks && quality > stats);
   assert.match(page, /className="hidden lg:block"/);
   assert.match(page, /admin-desktop-workspace-hero/);
-  assert.match(page, /<StatCard icon="today"/);
-  assert.match(page, /<StatCard icon="hidden"/);
+  assert.match(page, /<HeroMetric label="Kliknięcia dzisiaj"/);
+  assert.match(page, /<StatCard title="Ukryte"/);
   assert.match(page, /<DuplicateProtectionStatus initialSummary=\{duplicateSummary\}/);
 });
 
-test("review tasks use real server counts and correct filtered destinations", () => {
-  assert.match(page, /hiddenProducts > 0/);
-  assert.match(page, /duplicateSummary\.conflicts > 0/);
+test("review queue uses real server counts and correct destinations", () => {
+  assert.match(page, /value=\{hiddenProducts\}/);
+  assert.match(page, /value=\{duplicateSummary\.conflicts\}/);
   assert.match(page, /href="\/admin\?view=hidden#admin-offers"/);
   assert.match(page, /href="#admin-duplicate-review"/);
-  assert.match(page, /hiddenProducts === 0 && duplicateSummary\.conflicts === 0/);
+  assert.match(page, /campaignsUnreviewed/);
+  assert.match(page, /campaignsUndated/);
+  assert.match(page, /readError/);
   assert.match(page, /key=\{requestedView\}/);
   assert.match(page, /initialStatus=\{requestedView\}/);
 });
