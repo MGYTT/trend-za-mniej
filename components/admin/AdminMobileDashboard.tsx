@@ -293,6 +293,13 @@ export default function AdminMobileDashboard({
           />
           <div className="admin-ios-divider" />
           <QuickRow
+            href="/admin/centrum-automatyzacji"
+            icon="offers"
+            title="Centrum automatyzacji"
+            description="Kontrola cen, kolejka publikacji, audyt"
+          />
+          <div className="admin-ios-divider" />
+          <QuickRow
             href="/admin/promocje-shein"
             icon="offers"
             title="Promocje SHEIN"

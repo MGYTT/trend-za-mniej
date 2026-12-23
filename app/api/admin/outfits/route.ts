@@ -46,11 +46,15 @@ function refreshOutfits(slugs: string[]) {
   }
 }
 
-async function save(request: NextRequest, method: "POST" | "PATCH") {
+async function save(
+  request: NextRequest,
+  method: "POST" | "PATCH",
+  parsedBody?: Record<string, unknown> | null
+) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Niedozwolone pochodzenie żądania." }, { status: 403 });
   const owner = await ownerClient();
   if (!owner) return NextResponse.json({ error: "Brak uprawnień właściciela." }, { status: 403 });
-  const body = await parseBody(request);
+  const body = parsedBody === undefined ? await parseBody(request) : parsedBody;
   if (!body) return NextResponse.json({ error: "Nieprawidłowe dane formularza." }, { status: 400 });
   const id = method === "PATCH" && typeof body.id === "string" ? body.id : null;
   if (method === "PATCH" && (!id || !/^[0-9a-f-]{36}$/i.test(id))) {
@@ -112,8 +116,76 @@ export async function POST(request: NextRequest) {
   return save(request, "POST");
 }
 
+/**
+ * Samo przełączenie publikacji ({ id, published }) — używane przez Centrum
+ * automatyzacji. Ukrycie (published=false) zawsze działa, także gdy zestaw
+ * ma nieaktywny produkt albo przekracza limit. Publikacja wymaga, żeby
+ * wszystkie produkty były aktywne, miały cenę i mieściły się w limicie.
+ */
+async function togglePublished(request: NextRequest, body: Record<string, unknown>) {
+  const id = typeof body.id === "string" ? body.id : "";
+  if (!/^[0-9a-f-]{36}$/i.test(id) || typeof body.published !== "boolean") {
+    return NextResponse.json({ error: "Nieprawidłowe dane przełączenia publikacji." }, { status: 400 });
+  }
+  const owner = await ownerClient();
+  if (!owner) return NextResponse.json({ error: "Brak uprawnień właściciela." }, { status: 403 });
+  const { supabase } = owner;
+  const { data: outfit, error: readError } = await supabase
+    .from("editorial_outfits")
+    .select("id,slug,product_ids,max_budget,published")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError || !outfit) return NextResponse.json({ error: "Nie znaleziono zestawu." }, { status: 404 });
+
+  if (body.published) {
+    const ids = Array.isArray(outfit.product_ids) ? (outfit.product_ids as string[]) : [];
+    const { data: products, error: catalogError } = await supabase
+      .from("products")
+      .select("id,price,active")
+      .in("id", ids);
+    if (catalogError || !products) return NextResponse.json({ error: "Nie udało się pobrać produktów." }, { status: 503 });
+    const byId = new Map(products.map((p) => [p.id as string, p]));
+    let totalCents = 0;
+    for (const productId of ids) {
+      const product = byId.get(productId);
+      const price = Number(product?.price);
+      if (!product?.active || !Number.isFinite(price) || price <= 0) {
+        return NextResponse.json(
+          { error: "Nie można opublikować: produkt jest nieaktywny, usunięty albo nie ma ceny." },
+          { status: 400 }
+        );
+      }
+      totalCents += Math.round(price * 100);
+    }
+    if (totalCents > Math.round(Number(outfit.max_budget) * 100)) {
+      return NextResponse.json(
+        { error: "Nie można opublikować: suma cen przekracza limit stylizacji." },
+        { status: 400 }
+      );
+    }
+  }
+
+  const { data: saved, error: saveError } = await supabase
+    .from("editorial_outfits")
+    .update({ published: body.published, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id,slug,published,max_budget")
+    .single();
+  if (saveError || !saved) {
+    return NextResponse.json({ error: "Nie udało się zmienić publikacji zestawu." }, { status: 400 });
+  }
+  refreshOutfits([saved.slug]);
+  return NextResponse.json({ outfit: saved });
+}
+
 export async function PATCH(request: NextRequest) {
-  return save(request, "PATCH");
+  if (!sameOrigin(request)) return NextResponse.json({ error: "Niedozwolone pochodzenie żądania." }, { status: 403 });
+  const body = await parseBody(request);
+  const keys = body ? Object.keys(body) : [];
+  if (body && keys.length === 2 && keys.includes("id") && keys.includes("published")) {
+    return togglePublished(request, body);
+  }
+  return save(request, "PATCH", body);
 }
 
 export async function DELETE(request: NextRequest) {
