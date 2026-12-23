@@ -176,6 +176,7 @@ export default async function AdminPage({ searchParams }: {
               <p className="text-[11px] font-black uppercase tracking-[.14em] text-rose-700">Szybkie działania</p><h2 className="mt-1 text-xl font-black">Najczęstsze narzędzia</h2>
               <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 <QuickAction href="/admin/stylizacje" title="Kreator stylizacji" description="Buduj i publikuj gotowe zestawy" />
+                <QuickAction href="/admin/generator-stylizacji" title="Generator stylizacji" description="Automatyczne propozycje jednym kliknięciem" />
                 <QuickAction href="/admin/promocje-shein" title="Promocje SHEIN" description="Kampanie, kody i terminy" />
                 <QuickAction href="/admin/seo" title="Kontrola SEO" description="Jakość opisów i kart produktów" />
                 <QuickAction href="/admin/social" title="Social Media" description="Materiały do publikacji" />

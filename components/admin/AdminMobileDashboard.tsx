@@ -286,6 +286,13 @@ export default function AdminMobileDashboard({
           />
           <div className="admin-ios-divider" />
           <QuickRow
+            href="/admin/generator-stylizacji"
+            icon="offers"
+            title="Generator stylizacji"
+            description="Automatyczne propozycje do zatwierdzenia"
+          />
+          <div className="admin-ios-divider" />
+          <QuickRow
             href="/admin/promocje-shein"
             icon="offers"
             title="Promocje SHEIN"
