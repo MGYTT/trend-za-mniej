@@ -563,6 +563,7 @@ const MORE_CATEGORIES: MoreCategory[] = [
       { href: "/admin/nowa-oferta", icon: "add", title: "Dodaj ofertę", description: "Nowy produkt w katalogu" },
       { href: "/admin/stylizacje", icon: "looks", title: "Kreator stylizacji", description: "Twórz i publikuj zestawy" },
       { href: "/admin/generator-stylizacji", icon: "looks", title: "Generator stylizacji", description: "Automatyczne propozycje do zatwierdzenia" },
+      { href: "/admin/centrum-automatyzacji", icon: "autopilot", title: "Centrum automatyzacji", description: "Kontrola cen, kolejka publikacji, audyt" },
       { href: "/admin/promocje-shein", icon: "offers", title: "Promocje SHEIN", description: "Kampanie i kody SHEIN" },
       { href: "/admin/kody-rabatowe", icon: "offers", title: "Kody wielu sklepów", description: "Promocje innych partnerów" },
       { href: "/admin/terminy-promocji", icon: "calendar", title: "Terminy promocji", description: "Ważność i weryfikacja ofert" },
