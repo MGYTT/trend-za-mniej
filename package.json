@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:legal && npm run test:homepage-mobile && npm run test:homepage-discovery && npm run test:product-detail && npm run test:outfits-ui && npm run test:shein-promotions && npm run test:outfit-builder && npm run test:outfit-generator && npm run test:automation-center && npm run test:admin-ios-shell && npm run test:admin-daily-workflow && npm run test:admin-desktop && npm run test:admin-desktop-forms && npm run test:shein-campaign-manager && npm run test:shein-campaign-clicks && npm run test:affiliate-channels && npm run test:poradniki && npm run test:google-seo && npm run test:poradniki-ux && npm run test:shein-current-links && npm run test:extension && npm run test:catalog && npm run test:offer-lifecycle && npm run test:offer-import && next build",
+    "build": "npm run test:legal && npm run test:homepage-mobile && npm run test:homepage-discovery && npm run test:product-detail && npm run test:outfits-ui && npm run test:shein-promotions && npm run test:outfit-builder && npm run test:outfit-generator && npm run test:automation-center && npm run test:admin-dashboard && npm run test:admin-ios-shell && npm run test:admin-daily-workflow && npm run test:admin-desktop && npm run test:admin-desktop-forms && npm run test:shein-campaign-manager && npm run test:shein-campaign-clicks && npm run test:affiliate-channels && npm run test:poradniki && npm run test:google-seo && npm run test:poradniki-ux && npm run test:shein-current-links && npm run test:extension && npm run test:catalog && npm run test:offer-lifecycle && npm run test:offer-import && next build",
     "start": "next start",
     "lint": "eslint",
     "test:stylizacje": "node --experimental-strip-types --test tests/stylizacje.test.mjs tests/outfit-filters.test.mjs && node --test tests/stylizacje-growth.test.mjs",
@@ -51,7 +51,9 @@
     "test:outfit-generator": "node --experimental-strip-types --test tests/outfit-generator.test.mjs",
     "verify:outfit-generator": "npm run test:outfit-generator && npm run lint && npm run build",
     "test:automation-center": "node --experimental-strip-types --test tests/automation-center.test.mjs",
-    "verify:automation-center": "npm run test:automation-center && npm run lint && npm run build"
+    "verify:automation-center": "npm run test:automation-center && npm run lint && npm run build",
+    "test:admin-dashboard": "node --experimental-strip-types --test tests/admin-dashboard.test.mjs",
+    "verify:admin-dashboard": "npm run test:admin-dashboard && npm run lint && npm run build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
