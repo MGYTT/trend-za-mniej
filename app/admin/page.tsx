@@ -7,6 +7,7 @@ import AdminProductList from "@/components/admin/AdminProductList";
 import DuplicateProtectionStatus from "@/components/admin/DuplicateProtectionStatus";
 import { canManageOffer, type AdminRole, type AdminTeamMember } from "@/lib/admin-permissions";
 import { createClient } from "@/lib/supabase/server";
+import { buildAdminDashboard } from "@/lib/admin-dashboard";
 
 type AdminRow = { user_id: string; display_name: string | null; role: AdminRole };
 type CountResult = { count: number | null; error: { message: string } | null };
@@ -42,9 +43,11 @@ export default async function AdminPage({ searchParams }: {
     ? supabase.from("admins").select("user_id, display_name, role").order("created_at", { ascending: true })
     : Promise.resolve({ data: [currentAdmin] as AdminRow[], error: null });
 
+  const thirtyDaysAgo = new Date(today.getTime() - 29 * 86_400_000).toISOString();
   const [productsResult, clicksResult, todayClicksResult, adminsResult,
-    campaignsUnreviewed, campaignsUndated, merchantUnverified, indexPending, indexFailed] = await Promise.all([
-    supabase.from("products").select("id, slug, name, short_name, price, old_price, category, image_url, featured, active, created_at, updated_at, created_by, shein_product_key, shein_identity_status").order("created_at", { ascending: false }),
+    campaignsUnreviewed, campaignsUndated, merchantUnverified, indexPending, indexFailed,
+    outfitsResult, recentClicksResult] = await Promise.all([
+    supabase.from("products").select("id, slug, name, short_name, price, old_price, category, image_url, affiliate_url, featured, active, created_at, updated_at, created_by, shein_product_key, shein_identity_status").order("created_at", { ascending: false }),
     supabase.from("affiliate_clicks").select("id", { count: "exact", head: true }),
     supabase.from("affiliate_clicks").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
     adminRowsPromise,
@@ -53,6 +56,8 @@ export default async function AdminPage({ searchParams }: {
     supabase.from("extension_offers").select("id", { count: "exact", head: true }).eq("published", true).is("last_verified_at", null),
     supabase.from("search_index_queue").select("id", { count: "exact", head: true }).is("submitted_at", null),
     supabase.from("search_index_queue").select("id", { count: "exact", head: true }).is("submitted_at", null).not("last_error", "is", null),
+    supabase.from("editorial_outfits").select("id,slug,title,occasion,style,intro,product_ids,max_budget,published,created_at,updated_at").order("updated_at", { ascending: false }),
+    supabase.from("affiliate_clicks").select("product_id,source,outfit_slug,created_at").gte("created_at", thirtyDaysAgo).order("created_at", { ascending: false }).limit(10000),
   ]);
 
   const products = productsResult.data ?? [];
@@ -79,6 +84,25 @@ export default async function AdminPage({ searchParams }: {
   };
   const totalClicks = clicksResult.count ?? 0;
   const todayClicks = todayClicksResult.count ?? 0;
+  const dashboard = buildAdminDashboard({
+    clicks: (recentClicksResult.data ?? []).map((row) => ({
+      productId: row.product_id, source: row.source,
+      outfitSlug: row.outfit_slug, createdAt: row.created_at,
+    })),
+    products: products.map((product) => ({
+      id: product.id, slug: product.slug, name: product.short_name || product.name,
+      category: product.category, price: Number(product.price), image: product.image_url,
+      affiliateUrl: product.affiliate_url, active: Boolean(product.active),
+      featured: Boolean(product.featured),
+    })),
+    outfits: (outfitsResult.data ?? []).map((row) => ({
+      id: row.id, slug: row.slug, title: row.title, occasion: row.occasion,
+      style: row.style, intro: row.intro, productIds: (row.product_ids ?? []) as string[],
+      maxBudget: Number(row.max_budget), published: Boolean(row.published),
+      createdAt: row.created_at, updatedAt: row.updated_at,
+    })),
+  });
+  const dashboardDataError = Boolean(outfitsResult.error || recentClicksResult.error);
   const displayName = currentAdmin.display_name?.trim() || "Administrator";
   const recentProducts = products.slice(0, 4).map((product) => ({
     id: product.id, slug: product.slug, shortName: product.short_name, category: product.category,
@@ -110,7 +134,15 @@ export default async function AdminPage({ searchParams }: {
         <AdminMobileDashboard displayName={displayName} currentRole={currentRole} ownerModeActive={ownerModeActive}
           totalProducts={products.length} activeProducts={activeProducts} hiddenProducts={hiddenProducts}
           featuredProducts={featuredProducts} totalClicks={totalClicks} todayClicks={todayClicks}
-          duplicateConflicts={duplicateSummary.conflicts} recentProducts={recentProducts} />
+          duplicateConflicts={duplicateSummary.conflicts} recentProducts={recentProducts}
+          clicks7d={dashboard.clicks7d} clicks30d={dashboard.clicks30d}
+          clicksTrendPercent={dashboard.clicksTrendPercent}
+          publishedOutfits={dashboard.publishedOutfits} readyDrafts={dashboard.readyDrafts}
+          criticalAlerts={dashboard.criticalAlerts} productIssues={dashboard.productsWithIssues}
+          recommendedAction={dashboard.report.recommendedAction}
+          recommendedHref={currentRole === "owner" ? dashboard.report.recommendedHref : "/admin/stylizacje"}
+          topProducts={dashboard.topProducts.slice(0, 3)}
+          recentOutfits={dashboard.recentOutfits.slice(0, 3)} />
 
         <div className="hidden lg:block">
           <section className="admin-desktop-workspace-hero overflow-hidden rounded-[30px] bg-stone-950 p-7 text-white 2xl:p-9" aria-labelledby="dashboard-title">
@@ -123,7 +155,7 @@ export default async function AdminPage({ searchParams }: {
                   </p>
                 </div>
                 <h1 id="dashboard-title" className="mt-4 text-[clamp(2rem,4vw,3.8rem)] font-black leading-[.98] tracking-[-.06em]">Dzień dobry, {displayName}</h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-stone-300">Najważniejsze decyzje, kondycja katalogu i wyniki serwisu w jednym miejscu. Zacznij od wyjątków, resztą zajmuje się system.</p>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-stone-300">{dashboard.report.recommendedAction} Kliknięcia to zainteresowanie, nie zakup — przychód sprawdzisz w panelu afiliacyjnym.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   {currentRole === "owner" && <Link href="/admin/autopilot" className="inline-flex min-h-12 items-center rounded-2xl bg-white px-5 text-sm font-black text-stone-950">Otwórz Autopilota →</Link>}
                   <Link href="/admin/nowa-oferta" className="inline-flex min-h-12 items-center rounded-2xl bg-rose-600 px-5 text-sm font-black text-white">+ Dodaj ofertę</Link>
@@ -132,9 +164,9 @@ export default async function AdminPage({ searchParams }: {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <HeroMetric label="Kliknięcia dzisiaj" value={todayClicks} />
-                <HeroMetric label="Aktywne oferty" value={activeProducts} />
-                <HeroMetric label="Wymaga uwagi" value={attentionCount} accent={attentionCount > 0} />
-                <HeroMetric label="Wyróżnione" value={featuredProducts} />
+                <HeroMetric label="Kliknięcia 7 dni" value={dashboard.clicks7d} />
+                <HeroMetric label="Kliknięcia 30 dni" value={dashboard.clicks30d} />
+                <HeroMetric label="Do zrobienia" value={dashboard.todoCount} accent={dashboard.todoCount > 0} />
               </div>
             </div>
           </section>
@@ -156,12 +188,12 @@ export default async function AdminPage({ searchParams }: {
           <section aria-labelledby="desktop-kpis" className="mt-8">
             <div className="flex items-end justify-between gap-4"><div><p className="text-[11px] font-black uppercase tracking-[.14em] text-rose-700">Kondycja serwisu</p><h2 id="desktop-kpis" className="mt-1 text-2xl font-black tracking-tight">Przegląd operacyjny</h2></div><Link href="/admin/statystyki" className="text-sm font-black text-rose-700">Pełne statystyki →</Link></div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-              <StatCard title="Wszystkie" value={products.length} />
-              <StatCard title="Aktywne" value={activeProducts} />
-              <StatCard title="Ukryte" value={hiddenProducts} />
-              <StatCard title="Wyróżnione" value={featuredProducts} />
-              <StatCard title="Kliknięcia" value={totalClicks} />
-              <StatCard title="Dzisiaj" value={todayClicks} />
+              <StatCard title="Kliknięcia dziś" value={todayClicks} />
+              <StatCard title="Kliknięcia 7 dni" value={dashboard.clicks7d} />
+              <StatCard title="Kliknięcia 30 dni" value={dashboard.clicks30d} />
+              <StatCard title="Stylizacje opublikowane" value={dashboard.publishedOutfits} />
+              <StatCard title="Szkice gotowe" value={dashboard.readyDrafts} />
+              <StatCard title="Aktywne produkty" value={activeProducts} />
             </div>
           </section>
 
@@ -181,6 +213,59 @@ export default async function AdminPage({ searchParams }: {
                 <QuickAction href="/admin/promocje-shein" title="Promocje SHEIN" description="Kampanie, kody i terminy" />
                 <QuickAction href="/admin/seo" title="Kontrola SEO" description="Jakość opisów i kart produktów" />
                 <QuickAction href="/admin/social" title="Social Media" description="Materiały do publikacji" />
+              </div>
+            </div>
+          </section>
+
+          {dashboardDataError && <div role="alert" className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">Nie udało się odczytać kliknięć lub stylizacji — liczby dashboardu mogą być niepełne.</div>}
+
+          <section aria-labelledby="desktop-top" className="mt-8 grid gap-5 xl:grid-cols-2">
+            <div className="rounded-[26px] border border-stone-200 bg-white p-6 shadow-sm">
+              <p className="text-[11px] font-black uppercase tracking-[.14em] text-rose-700">Co klika</p>
+              <h2 id="desktop-top" className="mt-1 text-xl font-black">Top klikane produkty (30 dni)</h2>
+              {dashboard.topProducts.length > 0 ? (
+                <ol className="mt-4 divide-y divide-stone-100">
+                  {dashboard.topProducts.map((item, index) => (
+                    <li key={item.productId} className="flex items-center gap-3 py-3">
+                      <span className="w-6 text-sm font-black text-stone-400">{index + 1}.</span>
+                      {item.image && <img src={item.image} alt="" loading="lazy" className="h-12 w-10 rounded-lg object-cover" />}
+                      <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-black">{item.name}</strong>
+                      <small className="text-xs text-stone-500">{item.clicks7d} kliknięć w 7 dni{item.active ? "" : " · nieaktywny"}</small></span>
+                      <b className="text-lg">{item.clicks30d}</b>
+                      <Link href={`/admin/edytuj/${item.productId}`} className="text-sm font-black text-rose-700">Edytuj</Link>
+                    </li>
+                  ))}
+                </ol>
+              ) : <p className="mt-4 text-sm leading-6 text-stone-500">Brak kliknięć w ostatnich 30 dniach. Wygeneruj stylizację i opublikuj post social, żeby ruszyć ruch.</p>}
+              {dashboard.topOutfits.length > 0 && (
+                <p className="mt-4 text-xs leading-5 text-stone-500">Najlepsza stylizacja: <strong className="text-stone-800">{dashboard.topOutfits[0].title}</strong> — {dashboard.topOutfits[0].clicks30d} kliknięć z zestawu (łącznie {dashboard.outfitClicks30d} ze stylizacji, {dashboard.productClicks30d} bezpośrednio z produktów).</p>
+              )}
+            </div>
+            <div className="rounded-[26px] border border-stone-200 bg-white p-6 shadow-sm">
+              <p className="text-[11px] font-black uppercase tracking-[.14em] text-rose-700">Do zrobienia</p>
+              <h2 className="mt-1 text-xl font-black">Decyzje na dziś</h2>
+              <div className="mt-4 space-y-2">
+                <TodoRow label="Krytyczne alerty cenowe" value={dashboard.criticalAlerts} href="/admin/centrum-automatyzacji" />
+                <TodoRow label="Szkice gotowe do publikacji" value={dashboard.readyDrafts} href="/admin/centrum-automatyzacji" />
+                <TodoRow label="Produkty z brakami w katalogu" value={dashboard.productsWithIssues} href="/admin/centrum-automatyzacji" />
+                <TodoRow label="Ostrzeżenia cenowe" value={dashboard.warningAlerts} href="/admin/centrum-automatyzacji" />
+              </div>
+              <h3 className="mt-6 text-sm font-black">Ostatnie stylizacje</h3>
+              {dashboard.recentOutfits.length > 0 ? (
+                <ul className="mt-2 divide-y divide-stone-100">
+                  {dashboard.recentOutfits.map((outfit) => (
+                    <li key={outfit.id} className="flex items-center gap-3 py-2.5">
+                      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${outfit.published ? "bg-emerald-500" : "bg-amber-500"}`} />
+                      <span className="min-w-0 flex-1 truncate text-sm font-bold">{outfit.title}</span>
+                      <small className="shrink-0 text-xs text-stone-500">{outfit.published ? "opublikowana" : "szkic"} · do {outfit.maxBudget} zł</small>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="mt-2 text-sm text-stone-500">Brak stylizacji — zacznij od generatora.</p>}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link href="/admin/generator-stylizacji" className="inline-flex min-h-11 items-center rounded-xl bg-rose-600 px-4 text-sm font-black text-white">Generuj stylizację</Link>
+                <Link href="/admin/centrum-automatyzacji" className="inline-flex min-h-11 items-center rounded-xl border border-stone-200 px-4 text-sm font-black">Centrum automatyzacji</Link>
+                <Link href="/admin/statystyki" className="inline-flex min-h-11 items-center rounded-xl border border-stone-200 px-4 text-sm font-black">Statystyki kliknięć</Link>
               </div>
             </div>
           </section>
@@ -212,6 +297,9 @@ function ActionCard({ title, value, detail, href, important }: { title: string; 
 }
 function SystemRow({ label, value, detail, href }: { label: string; value: number | null; detail: string; href: string; tone: string }) {
   return <Link href={href} className="flex min-h-20 items-center gap-4 py-4"><span className={`h-3 w-3 rounded-full ${value === null ? "bg-stone-300" : value > 0 ? "bg-amber-500" : "bg-emerald-500"}`} /><span className="min-w-0 flex-1"><strong className="block text-sm font-black">{label}</strong><small className="mt-1 block text-xs text-stone-500">{detail}</small></span><b className="text-lg">{value === null ? "—" : value}</b><span className="text-stone-400">›</span></Link>;
+}
+function TodoRow({ label, value, href }: { label: string; value: number; href: string }) {
+  return <Link href={href} className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 ${value > 0 ? "border-amber-200 bg-amber-50" : "border-stone-200"}`}><span className={`h-2.5 w-2.5 rounded-full ${value > 0 ? "bg-amber-500" : "bg-emerald-500"}`} /><span className="flex-1 text-sm font-black">{label}</span><b className="text-lg">{value}</b><span className="text-stone-400">›</span></Link>;
 }
 function QuickAction({ href, title, description }: { href: string; title: string; description: string }) {
   return <Link href={href} className="group flex min-h-20 items-center rounded-2xl border border-stone-200 px-4 transition hover:border-rose-200 hover:bg-rose-50/40"><span><strong className="block text-sm font-black">{title}</strong><small className="mt-1 block text-xs text-stone-500">{description}</small></span><span className="ml-auto text-rose-700 transition group-hover:translate-x-1">→</span></Link>;

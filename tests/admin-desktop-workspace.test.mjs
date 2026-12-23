@@ -53,7 +53,8 @@ test("desktop dashboard prioritizes decisions before operational metrics and dia
   assert.match(page, /className="hidden lg:block"/);
   assert.match(page, /admin-desktop-workspace-hero/);
   assert.match(page, /<HeroMetric label="Kliknięcia dzisiaj"/);
-  assert.match(page, /<StatCard title="Ukryte"/);
+  assert.match(page, /<StatCard title="Kliknięcia 30 dni"/);
+  assert.match(page, /Top klikane produkty/);
   assert.match(page, /<DuplicateProtectionStatus initialSummary=\{duplicateSummary\}/);
 });
 

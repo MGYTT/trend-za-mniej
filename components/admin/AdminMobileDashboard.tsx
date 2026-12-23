@@ -40,6 +40,17 @@ type Props = {
 
   recentProducts:
     RecentProduct[];
+  clicks7d: number;
+  clicks30d: number;
+  clicksTrendPercent: number | null;
+  publishedOutfits: number;
+  readyDrafts: number;
+  criticalAlerts: number;
+  productIssues: number;
+  recommendedAction: string;
+  recommendedHref: string;
+  topProducts: { productId: string; name: string; image: string | null; clicks30d: number; clicks7d: number }[];
+  recentOutfits: { id: string; title: string; published: boolean; maxBudget: number }[];
 };
 
 const priceFormatter =
@@ -75,6 +86,17 @@ export default function AdminMobileDashboard({
   todayClicks,
   duplicateConflicts,
   recentProducts,
+  clicks7d,
+  clicks30d,
+  clicksTrendPercent,
+  publishedOutfits,
+  readyDrafts,
+  criticalAlerts,
+  productIssues,
+  recommendedAction,
+  recommendedHref,
+  topProducts,
+  recentOutfits,
 }: Props) {
   const router = useRouter();
   const [isRefreshing, startRefreshing] = useTransition();
@@ -162,6 +184,12 @@ export default function AdminMobileDashboard({
         </span>
       </Link>
 
+      <Link href={recommendedHref} className="mt-4 block rounded-[20px] bg-stone-950 p-4 text-white">
+        <p className="text-[10px] font-black uppercase tracking-[0.12em] text-rose-300">Na dziś</p>
+        <p className="mt-1.5 text-[14px] font-black leading-6">{recommendedAction}</p>
+        <p className="mt-2 text-[11px] font-bold text-white/60">Kliknięcia to zainteresowanie, nie zakup ›</p>
+      </Link>
+
       <section className="mt-4 grid grid-cols-2 gap-2.5">
         <MetricCard
           label="Kliknięcia dziś"
@@ -174,29 +202,23 @@ export default function AdminMobileDashboard({
         />
 
         <MetricCard
-          label="Aktywne oferty"
-          value={
-            activeProducts
-          }
-          helper={`${totalProducts} wszystkich`}
-          icon="products"
-        />
-
-        <MetricCard
-          label="Kliknięcia"
-          value={
-            totalClicks
-          }
-          helper="łącznie"
+          label="Kliknięcia 7 dni"
+          value={clicks7d}
+          helper={clicksTrendPercent === null ? "brak porównania" : `${clicksTrendPercent >= 0 ? "+" : ""}${clicksTrendPercent}% vs poprz. tydzień`}
           icon="clicks"
         />
 
         <MetricCard
-          label="Gorące"
-          value={
-            featuredProducts
-          }
-          helper="wyróżnione"
+          label="Kliknięcia 30 dni"
+          value={clicks30d}
+          helper={`${totalClicks} łącznie`}
+          icon="products"
+        />
+
+        <MetricCard
+          label="Stylizacje"
+          value={publishedOutfits}
+          helper={`${readyDrafts} szkiców gotowych`}
           icon="featured"
         />
       </section>
@@ -332,6 +354,53 @@ export default function AdminMobileDashboard({
           />
         </div>
       </section>
+
+      {(criticalAlerts > 0 || productIssues > 0) && (
+        <Link href="/admin/centrum-automatyzacji" className="mt-4 flex min-h-14 items-center gap-3 rounded-[18px] border border-amber-200 bg-amber-50 px-4">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+          <span className="flex-1 text-[13px] font-black text-amber-950">
+            Do zrobienia: {criticalAlerts} alertów krytycznych, {productIssues} produktów z brakami
+          </span>
+          <span aria-hidden="true" className="text-amber-700">›</span>
+        </Link>
+      )}
+
+      {topProducts.length > 0 && (
+        <section className="mt-5">
+          <SectionHeader title="Top klikane (30 dni)" />
+          <div className="admin-ios-group mt-2">
+            {topProducts.map((item, index) => (
+              <Link key={item.productId} href={`/admin/edytuj/${item.productId}`} className="admin-ios-row">
+                <span className="w-5 shrink-0 text-sm font-black text-stone-400">{index + 1}.</span>
+                <span className="admin-ios-row-copy">
+                  <strong>{item.name}</strong>
+                  <small>{item.clicks7d} kliknięć w 7 dni</small>
+                </span>
+                <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-black text-rose-700">{item.clicks30d}</span>
+                <span aria-hidden="true" className="admin-ios-chevron">›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recentOutfits.length > 0 && (
+        <section className="mt-5">
+          <SectionHeader title="Ostatnie stylizacje" />
+          <div className="admin-ios-group mt-2">
+            {recentOutfits.map((outfit) => (
+              <Link key={outfit.id} href="/admin/stylizacje" className="admin-ios-row">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${outfit.published ? "bg-emerald-500" : "bg-amber-500"}`} />
+                <span className="admin-ios-row-copy">
+                  <strong>{outfit.title}</strong>
+                  <small>{outfit.published ? "Opublikowana" : "Szkic"} · do {outfit.maxBudget} zł</small>
+                </span>
+                <span aria-hidden="true" className="admin-ios-chevron">›</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-5">
         <SectionHeader
@@ -500,9 +569,9 @@ export default function AdminMobileDashboard({
 
       <div className="mt-5 grid grid-cols-3 overflow-hidden rounded-[18px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-stone-200/80">
         <SmallStat
-          label="Wszystkie"
+          label="Aktywne"
           value={
-            totalProducts
+            activeProducts
           }
         />
 
