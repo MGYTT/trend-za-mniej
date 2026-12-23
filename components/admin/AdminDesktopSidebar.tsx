@@ -20,6 +20,7 @@ const groups: { title: string; items: NavItem[] }[] = [
       { label: "Wszystkie oferty", href: "/admin#admin-offers", path: "M4 5h16v14H4zM8 9h8M8 13h8M8 17h5" },
       { label: "Dodaj ofertę", href: "/admin/nowa-oferta", path: "M4 4h16v16H4zM12 7v10M7 12h10" },
       { label: "Kreator stylizacji", href: "/admin/stylizacje", path: "m8 4-2 5-3 2 2 9h14l2-9-3-2-2-5H8ZM8 4v4l4 2 4-2V4M8 15h8" },
+      { label: "Generator stylizacji", href: "/admin/generator-stylizacji", path: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2" },
       { label: "Promocje SHEIN", href: "/admin/promocje-shein", path: "M3 8V4h18v4M5 8h14v12H5zM9 12h6M9 16h4" },
       { label: "Kody wielu sklepów", href: "/admin/kody-rabatowe", path: "M3 8V4h18v4M5 8h14v12H5zM9 12h6M9 16h4" },
     ],
