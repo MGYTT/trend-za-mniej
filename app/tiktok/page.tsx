@@ -600,6 +600,7 @@ export default async function TikTokPage({
                     product={
                       product
                     }
+                    ctaSource="card-tiktok"
                   />
                 )
               )}

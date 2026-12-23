@@ -20,7 +20,7 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Kontakt – Trend za Mniej",
+    "Kontakt",
 
   description:
     "Skontaktuj się z Trend za Mniej. Zgłoś niedziałający link, nieaktualną ofertę, problem ze stroną lub pytanie dotyczące serwisu.",

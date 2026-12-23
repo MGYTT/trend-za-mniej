@@ -7,6 +7,7 @@ import {
   getProducts,
 } from "@/lib/products";
 import { getAllResolvedLooks } from "@/lib/editorial-outfits";
+import { resolveClickSource } from "@/lib/quick-wins";
 
 import {
   createAdminClient,
@@ -67,7 +68,10 @@ export async function GET(
         )
         .insert({
           product_id: product.id,
-          source: verifiedLook ? "outfit" : "product",
+          source: resolveClickSource({
+            sourceParam: requestedUrl.searchParams.get("source"),
+            verifiedLook,
+          }),
           outfit_slug: verifiedLook,
         });
 

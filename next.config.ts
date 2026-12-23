@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // Duplikat kategorii: kanoniczna trasa to /kategoria/[slug].
+        source: "/kategorie/:slug",
+        destination: "/kategoria/:slug",
+        permanent: true,
+      },
+      {
         source: "/wtyczka-chrome",
         destination: "/kody-rabatowe",
         permanent: false,

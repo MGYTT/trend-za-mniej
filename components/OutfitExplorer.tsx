@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import ProductPhoto from "@/components/ProductPhoto";
+import { OutfitSheinLinks } from "@/components/AffiliateCta";
 import {
   availableBudgets,
   availableOccasions,
@@ -181,6 +182,7 @@ export default function OutfitExplorer({
                   >
                     Zobacz stylizację i oferty ↗
                   </Link>
+                  <OutfitSheinLinks lookSlug={look.slug} products={look.items} />
                 </div>
               </div>
             </article>

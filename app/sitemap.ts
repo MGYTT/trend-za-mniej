@@ -7,10 +7,6 @@ import {
 } from "@/lib/categories";
 
 import {
-  SHEIN_PROMOTIONS_UPDATED_AT,
-} from "@/lib/shein-promotions";
-
-import {
   supabase,
 } from "@/lib/supabase";
 
@@ -23,6 +19,7 @@ import { getAllResolvedLooks } from "@/lib/editorial-outfits";
 import { OUTFIT_CATEGORIES, matchesOutfitCategory } from "@/lib/outfit-landing-categories";
 import { STYLE_GUIDES } from "@/lib/poradniki";
 import { getPublicShopDirectory } from "@/lib/stores";
+import { filterSitemapCategories } from "@/lib/quick-wins";
 
 export const revalidate =
   300;
@@ -167,11 +164,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       []
     ) as SitemapProductRow[];
 
-  const promotionsUpdatedAt =
-    toValidDate(
-      SHEIN_PROMOTIONS_UPDATED_AT
-    );
-
   const staticPages:
     MetadataRoute.Sitemap = [
       {
@@ -212,9 +204,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       {
         url:
           `${siteUrl}/promocje-shein`,
-
-        lastModified:
-          promotionsUpdatedAt,
       },
 
       {
@@ -266,6 +255,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       undefined
     >();
 
+  const categoryCounts = new Map<string, number>();
+
   for (
     const product
     of products
@@ -279,6 +270,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ) {
       continue;
     }
+
+    categoryCounts.set(
+      category,
+      (categoryCounts.get(category) ?? 0) + 1
+    );
 
     const productDate =
       getProductDate(
@@ -305,23 +301,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  const categoryPages:
-    MetadataRoute.Sitemap =
-    Array.from(
-      categoryDates.entries()
-    ).map(
-      ([
-        category,
-        lastModified,
-      ]) => ({
-        url:
-          `${siteUrl}/kategoria/${slugifyCategory(
-            category
-          )}`,
-
-        lastModified,
-      })
-    );
+  // Cienkie kategorie (< progu aktywnych produktów) poza sitemapą:
+  // strona zostaje dla użytkowników, ale nie zgłaszamy thin content.
+  const categoryPages: MetadataRoute.Sitemap = filterSitemapCategories(
+    Array.from(categoryDates.entries()).map(([category, lastModified]) => ({
+      category,
+      activeProductCount: categoryCounts.get(category) ?? 0,
+      lastModified,
+    })),
+  ).map(({ category, lastModified }) => ({
+    url: `${siteUrl}/kategoria/${slugifyCategory(category)}`,
+    lastModified,
+  }));
 
   const tiktokProducts =
     products.filter(

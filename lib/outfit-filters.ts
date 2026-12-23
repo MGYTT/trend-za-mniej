@@ -12,6 +12,8 @@ export type OutfitPreview = {
   maxBudget: number;
   productCount: number;
   photos: { id: string; image: string; alt: string }[];
+  /** Elementy zestawu do CTA /go na karcie (sam id, bez URL afiliacyjnego). */
+  items: { id: string; name: string; active: boolean; hasAffiliateUrl: boolean }[];
 };
 
 export type OutfitFilters = {

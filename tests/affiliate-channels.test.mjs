@@ -15,7 +15,7 @@ const productTests = load("./product-detail.test.mjs");
 const outfitTests = load("./outfits-ui.test.mjs");
 
 test("product redirect marks new clicks as products without breaking affiliate destination", () => {
-  assert.match(productRedirect, /source: verifiedLook \? "outfit" : "product"/);
+  assert.match(productRedirect, /source: resolveClickSource\(/);
   assert.match(productRedirect, /outfit_slug: verifiedLook/);
   assert.match(productRedirect, /getProductById\(id\)/);
   assert.match(productRedirect, /product\.affiliateUrl/);

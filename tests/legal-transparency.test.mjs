@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const productCard = read("../components/ProductCard.tsx");
-const category = read("../app/kategorie/[slug]/page.tsx");
+const category = read("../app/kategoria/[slug]/page.tsx");
 const product = read("../app/produkt/[slug]/page.tsx");
 const popup = read("../components/WelcomeSheinOfferCard.tsx");
 const popupSettings = read("../lib/welcome-shein-public.ts");

@@ -475,6 +475,7 @@ export default async function CategoryPage({
                 product={
                   product
                 }
+                ctaSource="card-category"
               />
             )
           )}

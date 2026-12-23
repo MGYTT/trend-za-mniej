@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ProductPhoto from "@/components/ProductPhoto";
+import { OutfitSheinLinks } from "@/components/AffiliateCta";
 import { formatPrice } from "@/lib/products";
 import { OUTFIT_CATEGORIES, type OutfitCategory } from "@/lib/outfit-landing-categories";
 import type { ResolvedLook } from "@/lib/stylizacje";
@@ -100,6 +101,7 @@ export default function OutfitCategoryLanding({
                   <Link href={"/stylizacje/" + look.slug} className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-rose-600 px-4 text-sm font-bold text-white hover:bg-rose-700">
                     Zobacz skład zestawu →
                   </Link>
+                  <OutfitSheinLinks lookSlug={look.slug} products={look.products} />
                 </div>
               </div>
             </article>

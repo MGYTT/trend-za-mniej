@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? "Kody, kampanie i promocje sklepu " + store.name + ". Sprawdź rodzaj oferty i warunki u sprzedawcy."
     : "Informacje o sklepie " + store.name + " w katalogu Trend za Mniej. Obecnie brak opublikowanych promocji.";
   return {
-    title: store.name + " — kody i promocje | Trend za Mniej",
+    title: store.name + " — kody i promocje",
     description,
     alternates: { canonical: "/kody-rabatowe/" + slug },
     // Avoid promoting empty merchant pages as search landing pages.

@@ -4,7 +4,7 @@ import InfoPageLayout, { InfoNotice, InfoSection } from "@/components/InfoPageLa
 import { CONTACT_EMAIL, SITE_OWNER_NAME, SITE_OWNER_RESIDENCE_PLACE, SITE_OWNER_POSTAL_ADDRESS } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Polityka prywatności – Trend za Mniej",
+  title: "Polityka prywatności",
   description: "Informacje o przetwarzaniu danych, statystykach kliknięć, plikach cookies, lokalnej pamięci przeglądarki oraz prawach użytkowników.",
   alternates: { canonical: "/polityka-prywatnosci" },
 };
