@@ -820,6 +820,7 @@ export default async function ProductPage({
                   <ProductCard
                     key={item.id}
                     product={item}
+                    ctaSource="card-product"
                   />
                 )
               )}

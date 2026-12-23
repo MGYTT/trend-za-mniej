@@ -704,6 +704,7 @@ export default async function OffersPage({
       key={product.id}
       product={product}
       compactOnMobile
+      ctaSource="card-okazje"
     />
   ))}
 </div>

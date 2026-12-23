@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProductPhoto from "@/components/ProductPhoto";
+import AffiliateCta, { OutfitSheinLinks } from "@/components/AffiliateCta";
 import { STYLE_GUIDES } from "@/lib/poradniki";
 import { formatPrice, type Product } from "@/lib/products";
 import type { ResolvedLook } from "@/lib/stylizacje";
@@ -191,6 +192,7 @@ function LookCard({ look }: { look: ResolvedLook }) {
           <Link href={`/stylizacje/${look.slug}`} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-black text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-rose-400">
             Zobacz skład zestawu <Arrow />
           </Link>
+          <OutfitSheinLinks lookSlug={look.slug} products={look.products} />
         </div>
       </div>
     </article>
@@ -243,8 +245,8 @@ function ProductSelection({ products }: { products: readonly Product[] }) {
         <SectionHeading id="home-products-title" label="Z katalogu" title="Pojedyncze rzeczy, które warto odkryć" description="Wolisz komponować własne zestawy? Sprawdź wybrane ubrania i dodatki z naszego katalogu." href="/okazje" linkLabel="Przeglądaj katalog" />
         <div className="mt-7 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-4 sm:gap-5">
           {products.slice(0, 4).map((product) => (
-            <article key={product.id} className="group min-w-0 overflow-hidden rounded-[22px] border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-rose-300 hover:shadow-lg">
-              <Link href={`/produkt/${product.slug}`} aria-label={`Zobacz produkt: ${product.shortName || product.name}`} className="flex h-full min-w-0 flex-row min-[380px]:flex-col focus-visible:outline-4 focus-visible:outline-rose-400">
+            <article key={product.id} className="group flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-rose-300 hover:shadow-lg">
+              <Link href={`/produkt/${product.slug}`} aria-label={`Zobacz produkt: ${product.shortName || product.name}`} className="flex min-w-0 flex-1 flex-row min-[380px]:flex-col focus-visible:outline-4 focus-visible:outline-rose-400">
                 <div className="relative min-h-[175px] w-[104px] shrink-0 bg-[#f8f4f1] min-[380px]:aspect-[4/5] min-[380px]:min-h-0 min-[380px]:w-full">
                   <ProductPhoto src={product.image} alt={product.name} sizes="(max-width: 639px) 44vw, (max-width: 1023px) 23vw, 18vw" className="p-3 transition duration-500 group-hover:scale-105" />
                 </div>
@@ -258,6 +260,9 @@ function ProductSelection({ products }: { products: readonly Product[] }) {
                   </div>
                 </div>
               </Link>
+              <div className="px-4 pb-4 min-[380px]:px-3 sm:px-5 sm:pb-5">
+                <AffiliateCta product={product} source="card-home" className="w-full" />
+              </div>
             </article>
           ))}
         </div>

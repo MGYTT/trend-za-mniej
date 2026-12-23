@@ -9,26 +9,38 @@ import { getAllResolvedLooks } from "@/lib/editorial-outfits";
 import { getSiteUrl } from "@/lib/site";
 import type { OutfitPreview } from "@/lib/outfit-filters";
 import { OUTFIT_CATEGORIES, matchesOutfitCategory } from "@/lib/outfit-landing-categories";
+import { hasOutfitFilterParams } from "@/lib/quick-wins";
 
 export const revalidate = 60;
-
-export const metadata: Metadata = {
-  title: "Stylizacje damskie do 100, 150 i 200 zł",
-  description:
-    "Gotowe stylizacje damskie na co dzień, do pracy i na weekend. Poznaj skład i sumę cen zapisanych w katalogu. Aktualne oferty sprawdzaj w SHEIN.",
-  alternates: { canonical: "/stylizacje" },
-  openGraph: {
-    type: "website",
-    title: "Stylizacje damskie do 100, 150 i 200 zł | Trend za Mniej",
-    description: "Gotowe zestawy na co dzień, do pracy i na weekend. Wybierz okazję, poznaj skład i sumę zapisanych cen.",
-    url: "/stylizacje",
-  },
-};
 
 type SearchParams = {
   budzet?: string | string[];
   okazja?: string | string[];
 };
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  // Warianty filtrów (?budzet=, ?okazja=) nie są osobnymi landingami:
+  // canonical na /stylizacje + noindex, jak filtry na /okazje.
+  const filtered = hasOutfitFilterParams(params);
+  return {
+    title: "Stylizacje damskie do 100, 150 i 200 zł",
+    description:
+      "Gotowe stylizacje damskie na co dzień, do pracy i na weekend. Poznaj skład i sumę cen zapisanych w katalogu. Aktualne oferty sprawdzaj w SHEIN.",
+    alternates: { canonical: "/stylizacje" },
+    robots: { index: !filtered, follow: true },
+    openGraph: {
+      type: "website",
+      title: "Stylizacje damskie do 100, 150 i 200 zł | Trend za Mniej",
+      description: "Gotowe zestawy na co dzień, do pracy i na weekend. Wybierz okazję, poznaj skład i sumę zapisanych cen.",
+      url: "/stylizacje",
+    },
+  };
+}
 
 export default async function LooksPage({
   searchParams,
@@ -53,6 +65,12 @@ export default async function LooksPage({
       id: product.id,
       image: product.image,
       alt: product.name,
+    })),
+    items: look.products.map((product) => ({
+      id: product.id,
+      name: product.shortName?.trim() || product.name,
+      active: product.active,
+      hasAffiliateUrl: Boolean(product.affiliateUrl?.trim()),
     })),
   }));
 

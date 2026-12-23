@@ -4,7 +4,7 @@ import InfoPageLayout, { InfoNotice, InfoSection } from "@/components/InfoPageLa
 import { CONTACT_EMAIL, SITE_OWNER_NAME, SITE_OWNER_RESIDENCE_PLACE, SITE_OWNER_POSTAL_ADDRESS } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Regulamin korzystania z serwisu – Trend za Mniej",
+  title: "Regulamin korzystania z serwisu",
   description: "Zasady nieodpłatnego korzystania z serwisu informacyjno-afiliacyjnego Trend za Mniej.",
   alternates: { canonical: "/regulamin" },
 };

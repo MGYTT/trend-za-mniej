@@ -3,19 +3,26 @@ import Link from "next/link";
 
 import ProductPhoto from "@/components/ProductPhoto";
 
+import AffiliateCta from "@/components/AffiliateCta";
+
 import {
   formatPrice,
   type Product,
 } from "@/lib/products";
 
+import type { AffiliateCardSource } from "@/lib/quick-wins";
+
 type ProductCardProps = {
   product: Product;
   compactOnMobile?: boolean;
+  /** Źródło kliknięcia CTA na karcie (affiliate_clicks.source). */
+  ctaSource?: AffiliateCardSource;
 };
 
 export default function ProductCard({
   product,
   compactOnMobile = false,
+  ctaSource = "card",
 }: ProductCardProps) {
   const name =
     product.shortName?.trim() ||
@@ -30,7 +37,7 @@ export default function ProductCard({
 
   return (
     <article
-      className={`group flex h-full min-w-0 overflow-hidden border border-stone-200 bg-white shadow-[0_4px_18px_rgba(28,25,23,0.05)] transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md focus-within:ring-2 focus-within:ring-rose-200 motion-reduce:transform-none ${
+      className={`group flex h-full min-w-0 flex-col overflow-hidden border border-stone-200 bg-white shadow-[0_4px_18px_rgba(28,25,23,0.05)] transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md focus-within:ring-2 focus-within:ring-rose-200 motion-reduce:transform-none ${
         compactOnMobile
           ? "rounded-[16px] sm:rounded-[24px]"
           : "rounded-[24px]"
@@ -39,7 +46,7 @@ export default function ProductCard({
       <Link
         href={`/produkt/${product.slug}`}
         aria-label={`Zobacz szczegóły produktu: ${name}`}
-        className="flex h-full w-full min-w-0 flex-col focus-visible:outline-none"
+        className="flex w-full min-w-0 flex-1 flex-col focus-visible:outline-none"
       >
         {/* ZOPTYMALIZOWANE ZDJĘCIE */}
 
@@ -131,28 +138,33 @@ export default function ProductCard({
               Cena zapisana przy publikacji
             </p>
 
-            {/* PRZYCISK */}
-
-            <span className="mt-3 flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-rose-50 px-2 text-xs font-extrabold text-rose-700 transition group-hover:bg-rose-600 group-hover:text-white sm:mt-4 sm:min-h-11 sm:text-sm">
-              {compactOnMobile ? (
-                <>
-                  <span className="sm:hidden">
-                    Zobacz
-                  </span>
-
-                  <span className="hidden sm:inline">
-                    Zobacz szczegóły
-                  </span>
-                </>
-              ) : (
-                "Zobacz szczegóły"
-              )}
-
-              <ArrowIcon />
-            </span>
           </div>
         </div>
       </Link>
+
+      {/* AKCJE: detal + bezpośrednie CTA afiliacyjne (osobne linki) */}
+      <div
+        className={`flex gap-2 ${
+          compactOnMobile ? "px-2.5 pb-2.5 sm:px-4 sm:pb-4" : "px-3.5 pb-3.5 sm:px-4 sm:pb-4"
+        }`}
+      >
+        <Link
+          href={`/produkt/${product.slug}`}
+          aria-label={`Zobacz szczegóły produktu: ${name}`}
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-50 px-2 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:text-sm"
+        >
+          {compactOnMobile ? (
+            <>
+              <span className="sm:hidden">Zobacz</span>
+              <span className="hidden sm:inline">Zobacz szczegóły</span>
+            </>
+          ) : (
+            "Zobacz szczegóły"
+          )}
+          <ArrowIcon />
+        </Link>
+        <AffiliateCta product={product} source={ctaSource} className="flex-1" />
+      </div>
     </article>
   );
 }

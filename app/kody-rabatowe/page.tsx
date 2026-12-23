@@ -7,7 +7,7 @@ import { getPublicShopDirectory } from "@/lib/stores";
 import { getSiteUrl, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Kody rabatowe i promocje sklepów | Trend za Mniej",
+  title: "Kody rabatowe i promocje sklepów",
   description: "Przeglądaj sklepy, filtruj dostępne oferty i sprawdzaj kody rabatowe oraz kampanie. Zobacz szczegóły promocji i warunki u sprzedawcy.",
   alternates: { canonical: "/kody-rabatowe" },
   openGraph: {
